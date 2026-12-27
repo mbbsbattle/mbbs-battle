@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MBBS Battle Final 2</title>
+<style>
+body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:14px}
+.card{max-width:580px;margin:auto;background:#1e293b;padding:20px;border-radius:18px}
+h1{text-align:center}.sub{text-align:center;color:#94a3b8}
+button{width:100%;padding:16px;margin:8px 0;border:0;border-radius:14px;background:#334155;color:#fff;font-size:17px;text-align:left;cursor:pointer}
+.big{font-weight:bold;font-size:19px}.green{background:#16a34a}.orange{background:#ea580c}.blue{background:#2563eb}.purple{background:#7c3aed}.grey{background:#475569}
+.hidden{display:none}.tag{display:inline-block;background:#7c3aed;padding:4px 9px;border-radius:99px;font-size:12px;margin:3px}
+.hypo{background:#0284c7}.real{background:#b91c1c}.pyq{background:#a16207}.div{background:#0f766e}
+.case{background:#0f172a;border-left:5px solid #f59e0b;padding:14px;border-radius:12px;line-height:1.6;margin:10px 0}
+.lab{background:#111827;padding:12px;border-radius:12px;line-height:1.7;margin:10px 0}.lab b{color:#38bdf8}
+#q{font-size:19px;font-weight:bold;line-height:1.5;margin:12px 0}
+.correct{background:#16a34a}.wrong{background:#dc2626}
+#msg{background:#0f172a;padding:14px;border-radius:12px;line-height:1.6;margin-top:12px}
+.top{display:flex;justify-content:space-between;font-weight:bold;align-items:center}
+.pause{width:auto;background:#f59e0b;padding:9px 14px;font-weight:bold}
+select,textarea,input{width:100%;padding:13px;margin:8px 0;border:0;border-radius:11px;background:#334155;color:#fff;font-size:16px}
+.rev{background:#0f172a;padding:14px;border-radius:12px;margin:10px 0;line-height:1.6}
+.copy{text-align:center;color:#64748b;font-size:12px;margin-top:20px;line-height:1.6}
+.warn{background:#451a03;border:1px solid #ea580c;padding:12px;border-radius:12px;line-height:1.5;font-size:14px}
+</style></head><body><div class="card">
+<h1>⚔️ MBBS Battle</h1>
+<p class="sub">Subject → Division → Chapter → Topic</p>
+<div class="warn">⚠️ Sirf padhai ke liye hai, ilaaj ke liye doctor ki salah lo. Hypothetical aur Real Based case alag label hai.</div>
+
+<div id="home">
+<button class="big orange" onclick="openSetup('clinical')">🏥 Clinical Case Battle</button>
+<button class="big green" onclick="openSetup('mcq')">🎯 MCQ Battle</button>
+<button class="big blue" onclick="openSetup('revision')">📖 Revision</button>
+<button class="big purple" onclick="showBank()">🗂️ Question Bank</button>
+<button class="big grey" onclick="showRank()">🏆 Rank / Leaderboard</button>
+<button class="big blue" onclick="showScreen('suggestion')">💡 Suggestion</button>
+<p id="best" style="text-align:center;color:#facc15;font-weight:bold"></p>
+</div>
+
+<div id="setup" class="hidden">
+<h2 id="setupTitle"></h2>
+<label>📚 Subject</label>
+<select id="subject" onchange="fillDivisions()">
+<option>All</option><option>Anatomy</option><option>Physiology</option><option>Biochemistry</option>
+</select>
+<label>🗂️ Division</label>
+<select id="division" onchange="fillChapters()"></select>
+<label>📑 Chapter</label>
+<select id="chapter"></select>
+<div id="gameSettings">
+<label>🎮 Mode</label>
+<select id="mode" onchange="fillTime()">
+<option value="perq">Question by Question</option>
+<option value="rapid">Rapid Fire</option>
+</select>
+<label>⏱ Time</label><select id="timeSelect"></select>
+<label>📊 Difficulty</label>
+<select id="difficulty"><option>All</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+</div>
+<button class="big green" onclick="start()">▶ Start</button>
+<button onclick="goHome()">← Home</button>
+</div>
+
+<div id="game" class="hidden">
+<div class="top"><span>⏱ <span id="time">60</span>s</span><span>🔥 <span id="streak">0</span></span><span>⭐ <span id="score">0</span></span>
+<button class="pause" onclick="pauseGame()">⏸ Pause</button></div>
+<div id="pauseBox" class="hidden"><h2>⏸ Ruka Hai</h2>
+<button class="big green" onclick="resumeGame()">▶ Resume</button>
+<button class="big orange" onclick="start()">↻ Restart</button>
+<button onclick="goHome()">🏠 Home</button></div>
+<div id="play"><div id="tags"></div><div id="caseBox"></div><div id="q"></div>
+<div id="options"></div><div id="msg" class="hidden"></div>
+<button id="nextBtn" class="big green hidden" onclick="nextQ()">Next →</button></div>
+</div>
+
+<div id="result" class="hidden">
+<h2 style="text-align:center">🏁 Result</h2>
+<p id="resultText" style="text-align:center;line-height:1.8"></p>
+<button class="big blue" onclick="showReview()">🔍 Review</button>
+<button class="big purple" onclick="showRank()">🏆 Rank</button>
+<button onclick="goHome()">← Home</button>
+</div>
+
+<div id="list" class="hidden"><h2 id="listTitle"></h2><div id="listBox"></div>
+<button onclick="goHome()">← Home</button></div>
+
+<div id="suggestion" class="hidden"><h2>💡 Suggestion</h2>
+<input id="sugName" placeholder="Naam, optional">
+<textarea id="sugText" rows="4" placeholder="Suggestion ya galti likh"></textarea>
+<button class="big green" onclick="saveSug()">Save</button>
+<p id="sugMsg"></p><div id="sugList"></div>
+<button onclick="goHome()">← Home</button></div>
+
+<p class="copy">© 2026 MBBS Battle. All rights reserved.<br>
+Original questions, standard topic se verify kiye gaye.<br>
+PYQ-Style matlab repeated exam topic, exact paper ka dawa nahi.</p>
+</div>
+<script>
+var Q=[
+{sub:"Anatomy",div:"Gross Anatomy",ch:"Upper Limb",c:"AN10.1",type:"Hypothetical",diff:"Medium",topic:"Erb Palsy",
+caseText:"Bike se girne par yuva ka kandha khich gaya. Haath latka tha, kohni seedhi aur hatheli peeche ghumi thi, waiter's tip jaisi position thi.",
+lab:"<b>Shoulder abduction:</b> Kamzor<br><b>Elbow flexion:</b> Kamzor<br><b>Grip:</b> Theek",
+q:"Konsi roots damage hui hai?",o:["C8, T1","C5, C6","C7, C8","T1, T2"],a:1,
+e:"Upper trunk C5-C6 damage se Erb palsy hoti hai, deltoid aur biceps kamzor padte hai.",
+point:"Waiter's tip = C5-C6"},
+
+{sub:"Anatomy",div:"Histology",ch:"Epithelium",c:"AN65.1",type:"Hypothetical",diff:"Easy",topic:"Trachea Epithelium",
+caseText:"Microscope me ek slide dikhi jisme cells alag-alag unchai par lage the, upar baal jaise cilia the aur beech me goblet cells bhi thi. Ye saans ki nali ki slide thi.",
+lab:"<b>Cells:</b> Sab basement membrane ko chhoote hai<br><b>Upar:</b> Cilia<br><b>Goblet cell:</b> Present",
+q:"Ye konsa epithelium hai?",
+o:["Simple squamous","Pseudostratified ciliated columnar","Transitional","Stratified squamous"],a:1,
+e:"Trachea me pseudostratified ciliated columnar epithelium hota hai. Nuclei alag unchai par hone se jhooti parat lagti hai, par sab cells basement membrane par hai.",
+point:"Trachea = Pseudostratified ciliated"},
+
+{sub:"Anatomy",div:"Histology",ch:"Connective Tissue",c:"AN66.1",type:"Hypothetical",diff:"Medium",topic:"Cartilage",
+caseText:"Ek slide me bade gole cells chhote gaddho me baithe the, aas-paas saaf neela-sa matrix tha aur khoon ki nali bilkul nahi thi.",
+lab:"<b>Cells:</b> Chondrocyte, lacuna me<br><b>Matrix:</b> Saaf, glass jaisa<br><b>Blood vessel:</b> Nahi",
+q:"Ye konsi cartilage hai?",
+o:["Elastic","Fibrocartilage","Hyaline","Bone"],a:2,
+e:"Hyaline cartilage ka matrix saaf hota hai aur chondrocyte lacuna me hote hai. Isme blood vessel nahi hoti, poshan diffusion se milta hai.",
+point:"Saaf matrix = Hyaline cartilage"},
+
+{sub:"Anatomy",div:"Embryology",ch:"Fertilization",c:"AN77.1",type:"Hypothetical",diff:"Easy",topic:"Site of Fertilization",
+caseText:"Ek mahila ke garbh ki shuruaat samjhate hue teacher ne bataya ki shukranu aur ande ka milan garbhashay me nahi hota, usse pehle wali nali ke sabse chaude hisse me hota hai.",
+lab:"<b>Jagah:</b> Fallopian tube<br><b>Hissa:</b> Sabse chauda",
+q:"Fertilization aam taur par kahan hota hai?",
+o:["Uterus","Ampulla of fallopian tube","Ovary","Cervix"],a:1,
+e:"Fertilization ampulla me hota hai, jo tube ka sabse chauda hissa hai. Fir bhrun dheere-dheere uterus tak jata hai.",
+point:"Fertilization = Ampulla"},
+
+{sub:"Anatomy",div:"Embryology",ch:"Germ Layers",c:"AN78.1",type:"Hypothetical",diff:"Medium",topic:"Primitive Streak",
+caseText:"Teesre hafte ke bhrun me ek rekha bani jisse cells andar ki taraf jaane lage aur do nayi paratein ban gayi. Teacher ne ise gastrulation kaha.",
+lab:"<b>Samay:</b> Third week<br><b>Structure:</b> Primitive streak",
+q:"Primitive streak se kya banta hai?",
+o:["Sirf ectoderm","Mesoderm aur endoderm","Sirf placenta","Neural tube seedha"],a:1,
+e:"Primitive streak se cells andar jaakar mesoderm aur endoderm banate hai. Isi se teeno germ layer pure hote hai.",
+point:"Primitive streak = Gastrulation"},
+
+{sub:"Anatomy",div:"Neuroanatomy",ch:"Spinal Cord",c:"AN57.1",type:"Real Based",diff:"Hard",topic:"Brown Sequard",
+caseText:"Real Based, pehchan chhupayi gayi. Chaku lagne ke baad mareez ke ek taraf ki taang kamzor ho gayi aur usi taraf chhoona kam mehsoos hua, par dusri taraf dard aur garmi mehsoos hona kam ho gaya.",
+lab:"<b>Ek taraf:</b> Kamzori + vibration kam<br><b>Dusri taraf:</b> Dard aur temperature kam",
+q:"Ye kiski taraf ishara hai?",
+o:["Poori cord kat gayi","Aadhi cord damage, Brown-Sequard","Sirf nerve root","Brain damage"],a:1,
+e:"Aadhi spinal cord damage ho to motor aur vibration usi taraf, dard-temperature dusri taraf kam hota hai, kyunki dard wala rasta cord me hi cross kar jata hai.",
+point:"Aadhi cord = Brown-Sequard"},
+
+{sub:"Anatomy",div:"Osteology",ch:"Upper Limb Bones",c:"AN8.1",type:"Hypothetical",diff:"Medium",topic:"Scaphoid",
+caseText:"Girne par hatheli ke bal chot lagi. Angoothe ke neeche wale gaddhe me dabane par tez dard hua. X-ray me chhoti si haddi tooti dikhi.",
+lab:"<b>Dard ki jagah:</b> Anatomical snuffbox<br><b>Haddi:</b> Kalai ki chhoti haddi",
+q:"Konsi haddi tooti hogi?",
+o:["Pisiform","Scaphoid","Hamate","Trapezoid"],a:1,
+e:"Snuffbox ke floor me scaphoid hoti hai. Iski khoon ki supply ulta chalti hai, isliye judne me der hoti hai.",
+point:"Snuffbox dard = Scaphoid"},
+
+{sub:"Physiology",div:"Haematology",ch:"RBC",c:"PY2.4",type:"Hypothetical",diff:"Medium",topic:"Reticulocyte",
+caseText:"Khoon behne ke kuch din baad mareez ki report me naye, kacche RBC zyada mile. Doctor khush hua ki haddi ke andar ka karkhana kaam kar raha hai.",
+lab:"<b>Reticulocyte count:</b> Badha hua<br><b>Hb:</b> Dheere-dheere badh raha",
+q:"Reticulocyte badhna kya dikhata hai?",
+o:["Marrow band hai","Marrow active hai, naye RBC ban rahe hai","Iron zyada hai","Platelet kam hai"],a:1,
+e:"Reticulocyte kaccha RBC hai. Iska badhna dikhata hai ki bone marrow khoon ki kami poori karne me laga hai.",
+point:"Reticulocyte badha = Marrow active"},
+
+{sub:"Physiology",div:"Haematology",ch:"Blood Groups",c:"PY2.9",type:"Hypothetical",diff:"Easy",topic:"Universal Donor",
+caseText:"Emergency me mareez ka blood group pata nahi tha aur khoon turant chahiye tha. Doctor ne wo group mangaya jo sabko diya ja sakta hai.",
+lab:"<b>RBC par antigen:</b> A bhi nahi, B bhi nahi",
+q:"O group universal donor kyun hai?",
+o:["Antibody nahi hoti","RBC par A/B antigen nahi hota","Hb zyada hota hai","Plasma zyada hota hai"],a:1,
+e:"O ke RBC par A ya B antigen nahi, isliye lene wale ki antibody use tod nahi pati.",
+point:"O = Antigen koi nahi"},
+
+{sub:"Physiology",div:"Cardiovascular",ch:"Cardiac Cycle",c:"PY5.3",type:"Hypothetical",diff:"Medium",topic:"SA Node",
+caseText:"Dil ke hisso ki apne aap dhadakne ki raftaar naapi gayi. Ek hissa sabse tez tha aur baaki usi ki taal par chal rahe the.",
+lab:"<b>SA node:</b> 60-100/min<br><b>AV node:</b> 40-60/min",
+q:"SA node pacemaker kyun hai?",
+o:["Sabse bada hai","Firing rate sabse zyada hai","Khoon zyada hai","Valve ke paas hai"],a:1,
+e:"Jo sabse tez signal banata hai wahi dil chalata hai.",
+point:"Sabse tez = Pacemaker"},
+
+{sub:"Physiology",div:"Respiratory",ch:"Gas Exchange",c:"PY6.2",type:"Hypothetical",diff:"Hard",topic:"Bohr Effect",
+caseText:"Exercise me muscle garam hui, CO2 aur tezab badha. Wahi muscle khoon se zyada oxygen kheenchne lagi.",
+lab:"<b>pH:</b> Kam<br><b>CO2:</b> Zyada<br><b>Temperature:</b> Zyada",
+q:"Oxygen zyada chhutne ko kya kehte hai?",
+o:["Haldane effect","Bohr effect","Chloride shift","Dalton law"],a:1,
+e:"CO2 aur tezab badhne par hemoglobin oxygen aasani se chhodta hai, ise Bohr effect kehte hai.",
+point:"CO2 zyada = Bohr effect"},
+
+{sub:"Physiology",div:"Renal",ch:"GFR",c:"PY7.2",type:"Hypothetical",diff:"Medium",topic:"GFR Marker",
+caseText:"Kidney ka kaam naapne ke liye ek aisi cheez chahiye thi jo sirf chhan kar nikle, na wapas sookhi jaye na aage se aur mile.",
+lab:"<b>Chhanta hai:</b> Haan<br><b>Wapas absorb:</b> Nahi<br><b>Secrete:</b> Nahi",
+q:"GFR naapne ka sabse sahi marker konsa hai?",
+o:["Urea","Creatinine","Inulin","Glucose"],a:2,
+e:"Inulin sirf filter hota hai, isliye GFR ka gold standard hai. Creatinine aasan hai par thoda secrete bhi hota hai.",
+point:"GFR gold standard = Inulin"},
+
+{sub:"Physiology",div:"Endocrine",ch:"Thyroid",c:"PY8.2",type:"Real Based",diff:"Medium",topic:"Hypothyroidism",
+caseText:"Real Based, pehchan chhupayi gayi. Mahila ko thakaan, wazan badhna, thand zyada lagna aur kabz ki shikayat thi. Awaaz bhi bhari ho gayi thi.",
+lab:"<b>TSH:</b> Bahut zyada<br><b>T4:</b> Kam",
+q:"Sabse sahi diagnosis kya hai?",
+o:["Hyperthyroidism","Hypothyroidism","Diabetes","Cushing syndrome"],a:1,
+e:"Thyroid hormone kam ho to shareer dheema pad jata hai aur pituitary TSH badha kar use jagane ki koshish karti hai.",
+point:"TSH zyada + T4 kam = Hypothyroid"},
+
+{sub:"Biochemistry",div:"Metabolism",ch:"Carbohydrate",c:"BC3.1",type:"Hypothetical",diff:"Hard",topic:"Diabetic Ketoacidosis",
+caseText:"45 saal ke aadmi ko behoshi me laya gaya. Zyada pyaas, baar-baar peshab, tez gehri saans aur munh se meethi badboo thi.",
+lab:"<b>Glucose:</b> 480 mg/dL<br><b>Ketone:</b> Positive<br><b>pH:</b> 7.18",
+q:"Sabse sahi wajah kya hai?",
+o:["Insulin zyada","Insulin ki kami se ketone banne laga","Glycogen zyada","Calcium zyada"],a:1,
+e:"Insulin kam ho to fat tootta hai, ketone banta hai aur khoon tezabi ho jata hai.",
+point:"DKA = Glucose + Ketone + pH kam"},
+
+{sub:"Biochemistry",div:"Metabolism",ch:"Amino Acid",c:"BC5.4",type:"Real Based",diff:"Hard",topic:"Homocystinuria",
+caseText:"Real Based, pehchan chhupayi gayi. Kam umar me nas me khoon jama, kad lamba aur lens neeche khiska hua mila.",
+lab:"<b>Homocysteine:</b> Bahut zyada<br><b>Methionine:</b> Zyada",
+q:"Konsa enzyme kharab hai?",
+o:["Phenylalanine hydroxylase","Cystathionine beta-synthase","Tyrosinase","Arginase"],a:1,
+e:"Ye enzyme kharab ho to homocysteine badhkar thrombosis karta hai.",
+point:"Lens neeche = Homocystinuria"},
+
+{sub:"Biochemistry",div:"Vitamins and Minerals",ch:"Vitamins",c:"BC6.5",type:"Real Based",diff:"Medium",topic:"B12 Deficiency",
+caseText:"Real Based, pehchan chhupayi gayi. Shakahari mareez ko thakaan, jeebh me jalan aur jhanjhanahat thi.",
+lab:"<b>MCV:</b> 118 fL<br><b>Methylmalonic acid:</b> Badha",
+q:"Diagnosis kya hai?",
+o:["Iron kami","Folate kami","B12 kami","Thalassemia"],a:2,
+e:"Badi RBC ke saath neuro symptom B12 ki kami dikhata hai.",
+point:"Badi RBC + jhanjhanahat = B12"},
+
+{sub:"Biochemistry",div:"Clinical Biochemistry",ch:"Liver Function",c:"BC6.13",type:"Real Based",diff:"Medium",topic:"Obstructive Jaundice",
+caseText:"Real Based, pehchan chhupayi gayi. Peelaapan, khujli, gehra peshab aur halki latrine ho rahi thi.",
+lab:"<b>Direct bilirubin:</b> 9 mg/dL<br><b>ALP:</b> Bahut zyada",
+q:"Ye konsa jaundice hai?",
+o:["Hemolytic","Hepatocellular","Obstructive","Physiological"],a:2,
+e:"Direct bilirubin aur ALP zyada bile ke raste me rukawat dikhate hai.",
+point:"Direct + ALP = Obstructive"},
+
+{sub:"Biochemistry",div:"Molecular Biology",ch:"DNA Replication",c:"BC7.2",type:"Hypothetical",diff:"Medium",topic:"DNA Polymerase",
+caseText:"Cell bantne se pehle DNA ki nayi copy ban rahi thi. Ek enzyme purani dori ko padhkar uske saamne naye akshar jod raha tha, par wo shuruaat khud nahi kar pa raha tha.",
+lab:"<b>Kaam:</b> Nayi DNA dori banana<br><b>Chahiye:</b> Chhota primer",
+q:"Ye enzyme konsa hai?",
+o:["RNA polymerase","DNA polymerase","Ligase","Helicase"],a:1,
+e:"DNA polymerase nayi dori banata hai par use primer chahiye. Helicase dori kholta hai, ligase tukde jodta hai.",
+point:"DNA copy = DNA polymerase + primer"}
+];
+
+var section="clinical",questions=[],i=0,score=0,streak=0,correct=0,attempted=0;
+var timeLeft=60,totalTime=60,timer=null,locked=false,mode="perq",paused=false,review=[];
+function el(id){return document.getElementById(id);}
+function showScreen(id){
+["home","setup","game","result","list","suggestion"].forEach(function(s){el(s).classList.add("hidden");});
+el(id).classList.remove("hidden");
+var best=localStorage.getItem("mbbsBest")||0;
+el("best").innerHTML=best?"🏆 Best Score: "+best:"";
+}
+function goHome(){clearInterval(timer);paused=false;showScreen("home");}
+function unique(list){return list.filter(function(v,n){return list.indexOf(v)===n;});}
+function fillDivisions(){
+var sub=el("subject").value;
+var divs=unique(Q.filter(function(x){return sub==="All"||x.sub===sub;}).map(function(x){return x.div;}));
+el("division").innerHTML='<option>All</option>'+divs.map(function(d){return '<option>'+d+'</option>';}).join("");
+fillChapters();
+}
+function fillChapters(){
+var sub=el("subject").value,div=el("division").value;
+var chs=unique(Q.filter(function(x){
+return (sub==="All"||x.sub===sub)&&(div==="All"||x.div===div);
+}).map(function(x){return x.ch;}));
+el("chapter").innerHTML='<option>All</option>'+chs.map(function(ch){return '<option>'+ch+'</option>';}).join("");
+}
+function fillTime(){
+el("timeSelect").innerHTML=el("mode").value==="rapid"
+?'<option value="180">180 sec total</option><option value="300" selected>300 sec total</option>'
+:'<option value="30">30 sec per question</option><option value="60" selected>60 sec per question</option><option value="90">90 sec per question</option>';
+}
+function openSetup(sec){
+section=sec;
+el("setupTitle").innerHTML=sec==="clinical"?"🏥 Clinical Case Battle":sec==="revision"?"📖 Revision":"🎯 MCQ Battle";
+el("gameSettings").style.display=sec==="revision"?"none":"block";
+fillDivisions();fillTime();showScreen("setup");
+}
+function filtered(){
+var sub=el("subject").value,div=el("division").value,ch=el("chapter").value;
+var d=el("difficulty").value;
+return Q.filter(function(x){
+return (sub==="All"||x.sub===sub)&&(div==="All"||x.div===div)&&(ch==="All"||x.ch===ch)&&(section==="revision"||d==="All"||x.diff===d);
+});
+}
+function tag(x){
+var t=x.type==="Real Based"?'<span class="tag real">🔒 Real Based, Confidential</span>':'<span class="tag hypo">💭 Hypothetical</span>';
+return '<span class="tag">'+x.sub+'</span><span class="tag div">'+x.div+'</span><span class="tag">'+x.ch+'</span><span class="tag">'+x.c+'</span>'+t+'<span class="tag pyq">PYQ-Style: '+x.topic+'</span>';
+}
+function start(){
+var items=filtered();
+if(!items.length){alert("Is selection me question nahi hai bro");return;}
+if(section==="revision"){
+showList("📖 Revision",items.map(function(x){
+return '<div class="rev">'+tag(x)+'<br><b>'+x.topic+'</b><br>'+x.e+'<br>📌 <b>'+x.point+'</b></div>';
+}).join(""));return;
+}
+questions=items.slice().sort(function(){return Math.random()-0.5;});
+mode=el("mode").value;totalTime=parseInt(el("timeSelect").value);
+i=0;score=0;streak=0;correct=0;attempted=0;review=[];paused=false;
+el("pauseBox").classList.add("hidden");el("play").classList.remove("hidden");
+showScreen("game");
+if(mode==="rapid"){timeLeft=totalTime;startTimer();}
+showQ();
+}
+function startTimer(){
+clearInterval(timer);el("time").innerHTML=timeLeft;
+timer=setInterval(function(){
+if(paused)return;timeLeft--;el("time").innerHTML=timeLeft;
+if(timeLeft<=0){if(mode==="rapid")endGame();else timeUp();}
+},1000);
+}
+function showQ(){
+if(i>=questions.length){endGame();return;}
+locked=false;
+if(mode==="perq"){timeLeft=totalTime;startTimer();}
+var x=questions[i];
+el("tags").innerHTML=tag(x);
+el("caseBox").innerHTML='<div class="case">'+x.caseText+'</div><div class="lab">🧪 <b>Findings</b><br>'+x.lab+'</div>';
+el("q").innerHTML="Q"+(i+1)+"/"+questions.length+". "+x.q;
+el("score").innerHTML=score;el("streak").innerHTML=streak;
+el("msg").classList.add("hidden");el("nextBtn").classList.add("hidden");
+el("options").innerHTML="";
+x.o.forEach(function(opt,index){
+var b=document.createElement("button");
+b.innerHTML=["A","B","C","D"][index]+". "+opt;
+b.onclick=function(){check(index,b);};
+el("options").appendChild(b);
+});
+window.scrollTo(0,0);
+}
+function check(index,btn){
+if(locked||paused)return;
+locked=true;attempted++;
+if(mode==="perq")clearInterval(timer);
+var x=questions[i];
+el("options").children[x.a].className="correct";
+var ok=index===x.a;
+review.push({x:x,your:index,ok:ok});
+if(ok){streak++;correct++;var p=100+(streak-1)*20;score+=p;
+el("msg").innerHTML="✅ Sahi! +"+p+"<br><br>"+x.e+"<br><br>📌 "+x.point;}
+else{streak=0;btn.className="wrong";
+el("msg").innerHTML="❌ Galat bro<br><br>"+x.e+"<br><br>📌 "+x.point;}
+el("score").innerHTML=score;el("streak").innerHTML=streak;
+el("msg").classList.remove("hidden");el("nextBtn").classList.remove("hidden");
+}
+function timeUp(){
+if(locked)return;locked=true;attempted++;streak=0;clearInterval(timer);
+var x=questions[i];el("options").children[x.a].className="correct";
+review.push({x:x,your:-1,ok:false});
+el("msg").innerHTML="⏰ Time up!<br><br>"+x.e+"<br><br>📌 "+x.point;
+el("msg").classList.remove("hidden");el("nextBtn").classList.remove("hidden");
+}
+function nextQ(){i++;showQ();}
+function pauseGame(){paused=true;clearInterval(timer);el("pauseBox").classList.remove("hidden");el("play").classList.add("hidden");}
+function resumeGame(){paused=false;el("pauseBox").classList.add("hidden");el("play").classList.remove("hidden");startTimer();}
+function endGame(){
+clearInterval(timer);
+var oldBest=parseInt(localStorage.getItem("mbbsBest")||0);
+var last=parseInt(localStorage.getItem("mbbsLast")||0);
+localStorage.setItem("mbbsLast",score);
+if(score>oldBest)localStorage.setItem("mbbsBest",score);
+var acc=attempted?Math.round(correct/attempted*100):0;
+el("resultText").innerHTML="⭐ Score: <b>"+score+"</b><br>✅ Sahi: "+correct+"/"+attempted+"<br>🎯 Accuracy: "+acc+"%<br>📈 Pichla: "+last+"<br>🏆 Best: "+Math.max(oldBest,score)+(score>oldBest?"<br>🔥 Naya record!":"");
+showScreen("result");
+}
+function showList(title,html){el("listTitle").innerHTML=title;el("listBox").innerHTML=html;showScreen("list");}
+function showReview(){
+showList("🔍 Review",review.length?review.map(function(r){
+return '<div class="rev">'+(r.ok?"✅":"❌")+' <b>'+r.x.topic+'</b><br>'+r.x.q+'<br>Tera jawab: '+(r.your>=0?r.x.o[r.your]:"Time up")+'<br>✔ Sahi: <b>'+r.x.o[r.x.a]+'</b><br>'+r.x.e+'</div>';
+}).join(""):"Pehle game khel bro.");
+}
+function showBank(){
+showList("🗂️ Question Bank","<p>Total case: <b>"+Q.length+"</b></p>"+Q.map(function(x,n){
+return '<div class="rev">'+tag(x)+'<br><b>'+(n+1)+'. '+x.topic+'</b><br>'+x.caseText+'<div class="lab">'+x.lab+'</div><b>'+x.q+'</b><br>'+x.o.map(function(o,j){return (j===x.a?"✔ ":"• ")+o;}).join("<br>")+'</div>';
+}).join(""));
+}
+function showRank(){
+var best=parseInt(localStorage.getItem("mbbsBest")||0);
+var last=parseInt(localStorage.getItem("mbbsLast")||0);
+var players=[["Demo Topper",1200],["Demo Senior",900],["Tu",best],["Demo Junior",500]].sort(function(a,b){return b[1]-a[1];});
+showList("🏆 Rank",'<div class="rev">'+players.map(function(p,n){
+return "#"+(n+1)+" "+p[0]+": <b>"+p[1]+"</b>";
+}).join("<br>")+"<br><br>📈 Last: "+last+"</div>");
+}
+function saveSug(){
+var text=el("sugText").value.trim();
+if(!text){el("sugMsg").innerHTML="Pehle kuch likh bro";return;}
+var arr=JSON.parse(localStorage.getItem("mbbsSuggestions")||"[]");
+arr.unshift({name:el("sugName").value||"Anonymous",text:text});
+localStorage.setItem("mbbsSuggestions",JSON.stringify(arr));
+el("sugText").value="";el("sugMsg").innerHTML="✅ Save ho gaya";renderSug();
+}
+function renderSug(){
+var arr=JSON.parse(localStorage.getItem("mbbsSuggestions")||"[]");
+el("sugList").innerHTML=arr.map(function(s){
+return '<div class="rev"><b>'+s.name+'</b><br>'+s.text+'</div>';
+}).join("");
+}
+renderSug();showScreen("home");
+</script>
+</body></html>

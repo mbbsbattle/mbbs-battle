@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MBBS Battle Final 2</title>
+<title>MBBS Battle Final</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
 <style>
 body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:14px}
 .card{max-width:580px;margin:auto;background:#1e293b;padding:20px;border-radius:18px}
@@ -492,5 +494,10 @@ return '<div class="rev"><b>'+s.name+'</b><br>'+s.text+'</div>';
 }).join("");
 }
 renderSug();showScreen("home");
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
 </script>
 </body></html>

@@ -500,4 +500,43 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");
 }
 </script>
+<div id="langBox" style="position:fixed;top:10px;right:10px;z-index:9999;background:#1e293b;padding:5px;border-radius:20px;">
+  <button onclick="setLang('en')" style="border:0;padding:7px 10px;border-radius:15px;">English</button>
+  <button onclick="setLang('hi')" style="border:0;padding:7px 10px;border-radius:15px;">Hinglish</button>
+</div>
+
+<script>
+let lang = localStorage.getItem("mbbsLang") || "hi";
+
+const words = {
+  "Start Battle": "Battle Shuru Karo",
+  "Next Question": "Agla Question",
+  "Correct Answer": "Sahi Jawab",
+  "Wrong Answer": "Galat Jawab",
+  "Your Score": "Tera Score",
+  "Play Again": "Fir Se Khelo",
+  "Question": "Sawal",
+  "Explanation": "Samjho Bhai"
+};
+
+function changeWords() {
+  document.querySelectorAll("button,h1,h2,h3,p,div,span").forEach(el => {
+    if (el.children.length === 0) {
+      let text = el.innerText.trim();
+      for (let en in words) {
+        if (lang === "hi" && text === en) el.innerText = words[en];
+        if (lang === "en" && text === words[en]) el.innerText = en;
+      }
+    }
+  });
+}
+
+function setLang(newLang) {
+  lang = newLang;
+  localStorage.setItem("mbbsLang", lang);
+  changeWords();
+}
+
+setInterval(changeWords, 500);
+</script>
 </body></html>
